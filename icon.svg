@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Year 9 Study Hub icon">
+  <rect width="512" height="512" rx="112" fill="#1b1f24"/>
+  <rect x="59" y="308" width="46" height="144" rx="13" fill="#2f6fdb"/>
+  <rect x="117" y="308" width="46" height="144" rx="13" fill="#15803d"/>
+  <rect x="175" y="308" width="46" height="144" rx="13" fill="#b0413e"/>
+  <rect x="233" y="308" width="46" height="144" rx="13" fill="#0f766e"/>
+  <rect x="291" y="308" width="46" height="144" rx="13" fill="#c8102e"/>
+  <rect x="349" y="308" width="46" height="144" rx="13" fill="#4f46e5"/>
+  <rect x="407" y="308" width="46" height="144" rx="13" fill="#6d28d9"/>
+  <text x="256" y="242" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="184" letter-spacing="-4" fill="#f4f1ea">Y9</text>
+</svg>
