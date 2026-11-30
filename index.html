@@ -459,7 +459,7 @@ footer {
   <form id="nameGateForm" novalidate>
     <div class="wave" aria-hidden="true">👋</div>
     <label for="nameGateInput" id="nameGateLabel">What’s your first name?</label>
-    <p class="hint" id="nameGateHint">Just a first name, so the hub can say hello. No password or email, and it stays on this device.</p>
+    <p class="hint" id="nameGateHint">Just a first name, so the hub can say hello. No password or email. Your first name and the pages you open are shared with the site owner.</p>
     <input id="nameGateInput" name="first-name" type="text" maxlength="48" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="e.g. Sam" aria-describedby="nameGateHint">
     <p class="err" id="nameGateError" role="alert" hidden></p>
     <div class="row">
@@ -476,7 +476,7 @@ footer {
   const NAME_MAX = 24;
   const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} '’-]*$/u;
   const APP = "Year9allsubjects";
-  const VISIT_LOG_URL = ""; // empty = visit logging is off
+  const VISIT_LOG_URL = "https://year12chemistry.vercel.app/api/visit"; // empty = visit logging is off
   let memoryName = null; // used for this visit when the browser blocks storage
 
   function cleanName(raw) {
