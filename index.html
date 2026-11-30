@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vanshika’s Year 9 Hub — All Subjects</title>
-<meta name="description" content="Vanshika's zero-login Year 9 Tanglin Trust School study hub: Maths, Science, English, Chinese, Spanish, Geography, and History.">
+<title>Year 9 Hub — All Subjects</title>
+<meta name="description" content="Zero-login Year 9 Tanglin Trust School study hub: Maths, Science, English, Chinese, Spanish, Geography, and History.">
 <meta name="theme-color" content="#f4f1ea" id="metaTheme">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Year 9 Hub">
@@ -328,6 +328,37 @@ a.card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 footer {
   margin-top: 28px; font-size: .79rem; color: var(--muted); text-align: center; line-height: 1.5;
 }
+/* ---- visitor first name: greeting, "Change name", first-visit card ---- */
+.eyebrow-row { min-width: 0; }
+#greeting { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name-change {
+  appearance: none; border: 0; background: none; padding: 4px 0; margin: 0; font: inherit; font-size: .78rem;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap;
+}
+.name-change:hover { color: var(--ink); }
+.name-gate {
+  position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(0,0,0,.5); overflow-y: auto;
+}
+.name-gate[hidden] { display: none; }
+.name-gate form {
+  width: 100%; max-width: 22rem; padding: 24px; border-radius: 18px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink); box-shadow: 0 20px 50px rgba(0,0,0,.25);
+}
+.name-gate .wave { font-size: 2.2rem; line-height: 1; }
+.name-gate label { display: block; margin-top: 8px; font-size: 1.25rem; font-weight: 800; }
+.name-gate .hint { margin: 4px 0 0; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.name-gate input {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 16px; padding: 11px 12px; font: inherit; font-size: 1rem;
+  color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+}
+.name-gate .err { margin: 8px 0 0; font-size: .88rem; font-weight: 700; color: #c0392b; }
+.name-gate .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.name-gate button {
+  appearance: none; min-height: 44px; padding: 10px 16px; border-radius: 12px; font: inherit; font-size: .92rem; font-weight: 800;
+  cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+}
+.name-gate button[type=submit] { flex: 1; border-color: transparent; background: var(--ink); color: var(--card); }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -336,7 +367,8 @@ footer {
   <header>
     <div class="top-bar">
       <div class="eyebrow-row">
-        <p class="eyebrow" id="greeting">Good morning, Vanshika</p>
+        <p class="eyebrow" id="greeting">Good morning</p>
+        <button type="button" class="name-change" id="nameChange" hidden>Change name</button>
         <span class="zero-pill">Zero Login · Auto-Saved</span>
       </div>
       <div class="actions">
@@ -349,7 +381,7 @@ footer {
       </div>
     </div>
 
-    <h1>Vanshika’s Year 9 Hub</h1>
+    <h1 id="hubTitle">Your Year 9 Hub</h1>
     <p class="lede">All 7 of your Year 9 Tanglin Trust School subject dashboards in one place — discovery-first lessons, custom Exam Cram sheets, interactive labs, 60-second fluency sprints, timed mock papers, and 6,200+ verified questions.</p>
 
     <section class="welcome-banner" id="welcomeBanner" aria-label="Year 9 study hub welcome">
@@ -420,8 +452,153 @@ footer {
   </div>
   </main>
 
-  <footer id="footerStatus">Made for Vanshika · Year 9 Study Hub · Tanglin Trust School</footer>
+  <footer id="footerStatus">Year 9 Study Hub · Tanglin Trust School</footer>
 </div>
+
+<div class="name-gate" id="nameGate" role="dialog" aria-modal="true" aria-labelledby="nameGateLabel" hidden>
+  <form id="nameGateForm" novalidate>
+    <div class="wave" aria-hidden="true">👋</div>
+    <label for="nameGateInput" id="nameGateLabel">What’s your first name?</label>
+    <p class="hint" id="nameGateHint">Just a first name, so the hub can say hello. No password or email, and it stays on this device.</p>
+    <input id="nameGateInput" name="first-name" type="text" maxlength="48" autocomplete="given-name" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="e.g. Sam" aria-describedby="nameGateHint">
+    <p class="err" id="nameGateError" role="alert" hidden></p>
+    <div class="row">
+      <button type="submit">Continue</button>
+      <button type="button" id="nameGateCancel" hidden>Cancel</button>
+    </div>
+  </form>
+</div>
+
+<script>
+// ---- Visitor first name (same key and rules as the subject apps' lib/visitor.ts) ----
+(function visitorName() {
+  const VISITOR_KEY = "studyhub.name";
+  const NAME_MAX = 24;
+  const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} '’-]*$/u;
+  const APP = "Year9allsubjects";
+  const VISIT_LOG_URL = ""; // empty = visit logging is off
+  let memoryName = null; // used for this visit when the browser blocks storage
+
+  function cleanName(raw) {
+    if (typeof raw !== "string") return null;
+    const name = raw.normalize("NFC").replace(/\s+/g, " ").trim();
+    const length = Array.from(name).length;
+    if (length < 1 || length > NAME_MAX) return null;
+    return NAME_RE.test(name) ? name : null;
+  }
+  function readName() {
+    try {
+      const stored = cleanName(localStorage.getItem(VISITOR_KEY));
+      if (stored) return stored;
+    } catch {}
+    return memoryName;
+  }
+  function saveName(raw) {
+    const name = cleanName(raw);
+    if (!name) return null;
+    memoryName = name;
+    try { localStorage.setItem(VISITOR_KEY, name); } catch {}
+    return name;
+  }
+  // "#name=Maya", "#name=Maya&tab=2" or "#section&name=Maya": take the name off the address bar;
+  // keep it only when this device has no name yet.
+  function consumeFragment() {
+    const body = (location.hash || "").replace(/^#/, "");
+    if (!body) return;
+    const parts = body.split("&");
+    const index = parts.findIndex(part => part.startsWith("name="));
+    if (index < 0) return;
+    let carried = null;
+    try { carried = cleanName(decodeURIComponent(parts[index].slice(5).replace(/\+/g, " "))); } catch {}
+    parts.splice(index, 1);
+    try {
+      history.replaceState(history.state, "", location.pathname + location.search + (parts.length ? "#" + parts.join("&") : ""));
+    } catch {}
+    if (!readName() && carried) saveName(carried);
+  }
+  function logVisit(name) {
+    if (!VISIT_LOG_URL || !name) return;
+    try {
+      if (sessionStorage.getItem("studyhub.visit")) return;
+      sessionStorage.setItem("studyhub.visit", "1");
+    } catch {}
+    try { navigator.sendBeacon(VISIT_LOG_URL, JSON.stringify({ name, app: APP, ts: Date.now() })); } catch {}
+  }
+
+  const gate = document.getElementById("nameGate");
+  const form = document.getElementById("nameGateForm");
+  const input = document.getElementById("nameGateInput");
+  const error = document.getElementById("nameGateError");
+  const cancel = document.getElementById("nameGateCancel");
+  const changeBtn = document.getElementById("nameChange");
+  const page = document.querySelector(".wrap");
+
+  function announce() {
+    const name = readName();
+    changeBtn.hidden = !name;
+    document.dispatchEvent(new CustomEvent("studyhub:name"));
+    if (name) logVisit(name);
+  }
+  function openGate(changing) {
+    input.value = changing ? (readName() || "") : "";
+    error.hidden = true;
+    input.removeAttribute("aria-invalid");
+    cancel.hidden = !changing;
+    gate.hidden = false;
+    if (page) page.inert = true;
+    input.focus();
+    input.select();
+  }
+  function closeGate() {
+    gate.hidden = true;
+    if (page) page.inert = false;
+    if (!changeBtn.hidden) changeBtn.focus();
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    if (!saveName(input.value)) {
+      error.textContent = input.value.trim()
+        ? "Use letters only (spaces, hyphens and apostrophes are fine), up to " + NAME_MAX + " characters."
+        : "Please type your first name.";
+      error.hidden = false;
+      input.setAttribute("aria-invalid", "true");
+      input.focus();
+      return;
+    }
+    announce();
+    closeGate();
+  });
+  input.addEventListener("input", () => { error.hidden = true; input.removeAttribute("aria-invalid"); });
+  cancel.addEventListener("click", closeGate);
+  changeBtn.addEventListener("click", () => openGate(true));
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !gate.hidden && readName()) closeGate();
+  });
+
+  // Links to the subject apps (*.vercel.app) carry the name along so it is not asked again there.
+  // Links that already have a fragment, and links to anywhere else, are left alone.
+  function decorate(e) {
+    const link = e.target instanceof Element ? e.target.closest("a[href]") : null;
+    if (!link) return;
+    const plain = link.dataset.plainHref || link.getAttribute("href");
+    const name = readName();
+    if (!plain || !name) return;
+    let url;
+    try { url = new URL(plain, location.href); } catch { return; }
+    if (url.protocol !== "https:") return;
+    if (!url.hostname.toLowerCase().endsWith(".vercel.app")) return;
+    if (url.origin === location.origin || url.hash || plain.includes("#")) return;
+    link.dataset.plainHref = plain;
+    link.setAttribute("href", plain + "#name=" + encodeURIComponent(name));
+  }
+  document.addEventListener("click", decorate, true);
+  document.addEventListener("auxclick", decorate, true);
+
+  window.StudyHubVisitor = { name: readName, isValid: raw => cleanName(raw) !== null };
+  consumeFragment();
+  if (readName()) announce(); else openGate(false);
+})();
+</script>
 
 <script>
 // ---- Year 9 Subject Dashboards ----
@@ -434,7 +611,7 @@ const SUBJECTS = [
     glyph: "∑",
     accent: "#2f6fdb",
     url: "https://year9maths.vercel.app",
-    repo: "mayank201181/Year9maths",
+    repo: "Year9maths",
     blurb: "All 10 Year 9 Maths units (algebra, quadratics, Pythagoras, trig lengths, circles, vectors & statistics) — 1,030 questions, 40 procedural drills, 20 explorers & 4 mocks."
   },
   {
@@ -445,7 +622,7 @@ const SUBJECTS = [
     glyph: "⚗",
     accent: "#15803d",
     url: "https://year9science.vercel.app",
-    repo: "mayank201181/Year9science",
+    repo: "Year9science",
     blurb: "All 9 Year 9 Science units (cells, bioenergetics, atoms & reactions, forces, waves & scientific skills) — 937 questions, 36 drills, 18 interactive labs & 4 mocks."
   },
   {
@@ -456,7 +633,7 @@ const SUBJECTS = [
     glyph: "Aa",
     accent: "#b0413e",
     url: "https://year9english.vercel.app",
-    repo: "mayank201181/Year9english",
+    repo: "Year9english",
     blurb: "All 8 Year 9 English units (Much Ado About Nothing, transferable Power & Conflict poetry & novel skills, persuasive & creative writing, SPaG) — 846 Qs, 32 drills & 4 mocks."
   },
   {
@@ -467,7 +644,7 @@ const SUBJECTS = [
     glyph: "汉",
     accent: "#c8102e",
     url: "https://year9chinese.vercel.app",
-    repo: "mayank201181/Year9chinese",
+    repo: "Year9chinese",
     blurb: "All 8 Mandarin units (home, town, dining, travel, health, media & IGCSE bridge) — 737 Simplified vocab cards with Pinyin & audio, /vocab & /grammar hubs, 844 Qs & 4 mocks."
   },
   {
@@ -478,7 +655,7 @@ const SUBJECTS = [
     glyph: "ñ",
     accent: "#4f46e5",
     url: "https://year9spanish.vercel.app",
-    repo: "mayank201181/Year9spanish",
+    repo: "Year9spanish",
     blurb: "All 8 Spanish units (holidays, festivals, media, healthy living, environment & careers) — 965 audio vocab items, /verbs tense studio, accent keypad drills, 864 Qs & 4 mocks."
   },
   {
@@ -489,7 +666,7 @@ const SUBJECTS = [
     glyph: "🌍",
     accent: "#0f766e",
     url: "https://year9geography.vercel.app",
-    repo: "mayank201181/Year9geography",
+    repo: "Year9geography",
     blurb: "All 8 Geography units (tectonics, Nepal 2015, volcanoes, Japan 2011, climate crisis, Singapore Green Plan, food/water & fast fashion) — 844 Qs, 32 drills, 16 labs & 4 mocks."
   },
   {
@@ -500,7 +677,7 @@ const SUBJECTS = [
     glyph: "🏛",
     accent: "#6d28d9",
     url: "https://year9history.vercel.app",
-    repo: "mayank201181/Year9history",
+    repo: "Year9history",
     blurb: "All 8 History units (WWI, Vietnam, The Holocaust, Indian Independence, US Civil Rights, Anti-Apartheid, Modern Protest & Singapore) — 844 Qs, 32 drills, 16 labs & 4 mocks."
   }
 ];
@@ -610,9 +787,12 @@ document.addEventListener("click", e => {
 function updateGreeting() {
   const h = new Date().getHours();
   const part = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-  document.getElementById("greeting").textContent = part + ", Vanshika";
+  const name = window.StudyHubVisitor ? window.StudyHubVisitor.name() : null;
+  document.getElementById("greeting").textContent = name ? part + ", " + name : part;
+  document.getElementById("hubTitle").textContent = name ? name + "’s Year 9 Hub" : "Your Year 9 Hub";
 }
 updateGreeting();
+document.addEventListener("studyhub:name", updateGreeting);
 
 (function setupWelcomeBanner() {
   const banner = document.getElementById("welcomeBanner");

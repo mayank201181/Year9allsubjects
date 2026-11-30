@@ -1,7 +1,7 @@
 {
-  "name": "Vanshika's Year 9 Study Hub",
+  "name": "Year 9 Study Hub",
   "short_name": "Year 9 Hub",
-  "description": "Vanshika's zero-login Year 9 Tanglin Trust School study launcher: Maths, Science, English, Chinese, Spanish, Geography, and History.",
+  "description": "Zero-login Year 9 Tanglin Trust School study launcher: Maths, Science, English, Chinese, Spanish, Geography, and History.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f1ea",
