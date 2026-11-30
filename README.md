@@ -1,8 +1,8 @@
-# Vanshika's Year 9 Study Hub (`Year9allsubjects`)
+# Year 9 Study Hub (`Year9allsubjects`)
 
 **Live Hub:** https://year9allsubjects.vercel.app
 
-Personal zero-login Year 9 study launcher for **Vanshika** (Tanglin Trust School), linking all 7 subject dashboards in one place:
+Zero-login Year 9 study launcher (Tanglin Trust School), linking all 7 subject dashboards in one place:
 
 1. **Maths** — https://year9maths.vercel.app (`mayank201181/Year9maths`)
 2. **Science** — https://year9science.vercel.app (`mayank201181/Year9science`)
